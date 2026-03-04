@@ -1,0 +1,142 @@
+# Simple Hangman (works great in Google Colab)
+import random
+import string
+
+WORDS = [
+    "python", "colab", "hangman", "tcu", "business", "detailing",
+    "fitness", "innovation", "leadership", "marketing", "entrepreneur"
+]
+
+HANGMAN_PICS = [
+    """
+     +---+
+     |   |
+         |
+         |
+         |
+         |
+    =========
+    """,
+    """
+     +---+
+     |   |
+     O   |
+         |
+         |
+         |
+    =========
+    """,
+    """
+     +---+
+     |   |
+     O   |
+     |   |
+         |
+         |
+    =========
+    """,
+    """
+     +---+
+     |   |
+     O   |
+    /|   |
+         |
+         |
+    =========
+    """,
+    """
+     +---+
+     |   |
+     O   |
+    /|\\  |
+         |
+         |
+    =========
+    """,
+    """
+     +---+
+     |   |
+     O   |
+    /|\\  |
+    /    |
+         |
+    =========
+    """,
+    """
+     +---+
+     |   |
+     O   |
+    /|\\  |
+    / \\  |
+         |
+    =========
+    """
+]
+
+MAX_WRONG = len(HANGMAN_PICS) - 1
+
+def choose_word():
+    return random.choice(WORDS).lower()
+
+def display_state(word, guessed_letters, wrong_guesses):
+    print(HANGMAN_PICS[wrong_guesses])
+    shown = " ".join([ch if ch in guessed_letters else "_" for ch in word])
+    print("Word: ", shown)
+    print("Guessed: ", " ".join(sorted(guessed_letters)) if guessed_letters else "(none)")
+    print(f"Wrong guesses left: {MAX_WRONG - wrong_guesses}")
+    print("-" * 40)
+
+def get_guess(already_guessed):
+    while True:
+        guess = input("Guess a letter: ").strip().lower()
+        if len(guess) != 1:
+            print("Please enter ONE letter.")
+            continue
+        if guess not in string.ascii_lowercase:
+            print("Please enter a letter a-z.")
+            continue
+        if guess in already_guessed:
+            print("You already guessed that. Try another letter.")
+            continue
+        return guess
+
+def play():
+    word = choose_word()
+    guessed_letters = set()
+    wrong_guesses = 0
+
+    print("🎮 Welcome to Hangman!")
+    print("Type one letter at a time. Good luck!\n")
+
+    while True:
+        display_state(word, guessed_letters, wrong_guesses)
+
+        # Win check
+        if all(ch in guessed_letters for ch in word):
+            print(f"✅ You win! The word was: {word}")
+            break
+
+        # Lose check
+        if wrong_guesses >= MAX_WRONG:
+            print(f"❌ You lost! The word was: {word}")
+            break
+
+        guess = get_guess(guessed_letters)
+        guessed_letters.add(guess)
+
+        if guess not in word:
+            wrong_guesses += 1
+            print("Nope! ❌\n")
+        else:
+            print("Nice! ✅\n")
+
+def main():
+    while True:
+        play()
+        again = input("\nPlay again? (y/n): ").strip().lower()
+        if again != "y":
+            print("Thanks for playing!")
+            break
+        print("\n" + "=" * 40 + "\n")
+
+main()
